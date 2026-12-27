@@ -55,10 +55,22 @@ cask_appdir() {
         fi
         [ -r "$env_file" ] && opts=$(sed -n 's/^HOMEBREW_CASK_OPTS=//p' "$env_file" | tail -n 1)
     fi
-    dir=$(printf '%s' "$opts" | sed -n 's/.*--appdir=\([^ ]*\).*/\1/p')
-    echo "${dir:-/Applications}"
+    if [ -n "$opts" ]; then
+        # Use Homebrew's shell-word parsing without evaluating brew.env as code.
+        dir=$(printf '%s' "$opts" | ruby -rshellwords -e '
+            begin
+                args = Shellwords.split(STDIN.read)
+                opt = args.reverse.find { |arg| arg.start_with?("--appdir=") }
+                path = opt.split("=", 2).last if opt
+                print File.expand_path(path) if path && !path.empty?
+            rescue ArgumentError
+                abort "Invalid HOMEBREW_CASK_OPTS: check the quoting and app directory."
+            end
+        ') || return 1
+    fi
+    printf '%s\n' "${dir:-/Applications}"
 }
-APPDIR=$(cask_appdir)
+APPDIR=$(cask_appdir) || exit 1
 
 # Keep the scheduled-run log bounded (MACUP_LOG is set by the launchd plist).
 # Rename rather than truncate: launchd holds the file open, so this run finishes

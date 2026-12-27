@@ -25,6 +25,7 @@ This script uses Apple's `softwareupdate` tool, and [Homebrew, The Missing Packa
 * [Homebrew](https://brew.sh/)
 * `mas` for Mac App Store updates (optional): `brew install mas`
 * `jq`, which ships with macOS at `/usr/bin/jq` (macOS 15 Sequoia and later)
+* Ruby with the standard `shellwords` library when using `HOMEBREW_CASK_OPTS`
 
 #### Usage
 
@@ -77,10 +78,10 @@ The plist runs `macup.sh` from this repo's working copy, at the path in `Program
 The plist is the same on every Mac. To install cask apps somewhere other than `/Applications` on one Mac, set `HOMEBREW_CASK_OPTS` in that Mac's `~/.homebrew/brew.env` (or `$XDG_CONFIG_HOME/homebrew/brew.env` if `XDG_CONFIG_HOME` is set):
 
 ```text
-HOMEBREW_CASK_OPTS=--appdir=/Volumes/External/Apps
+HOMEBREW_CASK_OPTS=--appdir="/Volumes/My Drive/Apps"
 ```
 
-Homebrew reads this file in every context, including launchd jobs (see `man brew`, "brew.env"), and `macup.sh` reads it too. A `HOMEBREW_CASK_OPTS` already set in the environment takes precedence. Macs with no `brew.env` use `/Applications`.
+Quote paths containing spaces as shown above. Homebrew reads this file in every context, including launchd jobs (see `man brew`, "brew.env"), and `macup.sh` reads it too. A `HOMEBREW_CASK_OPTS` already set in the environment takes precedence. Without `--appdir`, the default is `/Applications`.
 
 #### Keeping apps off the boot volume
 
